@@ -129,14 +129,12 @@ TOA_NOISE_STD = 5e-4    # s (0.5 ms) default timing jitter
 # point and can be made byte-identical to the availability/ablation runs.
 TOA_NOISE_SWEEP = [0.0, 1e-4, 3e-4, 5e-4, 1e-3, 3e-3, 1e-2]   # s
 
-# Reverberant multipath ToA bias sweep (Evaluation 7b). Models a systematic,
-# half-normal positive bias added to each sensor's ToA on top of the AWGN term
-# above, representing the extra path length of dominant early reflections in a
-# dense canopy. bias_std=0 reproduces the AWGN-only model exactly; the upper
-# end (3 ms) corresponds to an additional ~1 m of acoustic path length.
+# Per-agent clock-offset ToA bias sweep (Evaluation 7b). Each agent gets one
+# signed Gaussian clock offset (std = level), drawn once per (scenario, N) and
+# held fixed across trials, added to its ToA on top of the separate per-trial
+# jitter above; see stage1_tdoa. bias_std=0 reproduces the jitter-only model
+# exactly; the upper end (3 ms) corresponds to about 1 m of acoustic range.
 TOA_BIAS_SWEEP = [0.0, 5e-4, 1e-3, 2e-3, 3e-3]   # s
-# The bias is a fixed signed per-agent Gaussian clock offset (std = level);
-# see stage1_tdoa.
 
 # Forward plume model (Stage 2)
 # Steady-state 2D advection-diffusion Green's function for a continuous point source:
@@ -313,7 +311,7 @@ EVAL_VOC_THRESH = 4   # non-Ideal VOC threshold tiers
 EVAL_RADIUS     = 6   # off-default radius variants
 EVAL_TOA_NOISE  = 7   # off-default noise variants
 EVAL_VOC_GATE   = 8   # off-default VOC informativeness-gate variants
-EVAL_TOA_BIAS   = 9   # reverberant multipath ToA bias variants
+EVAL_TOA_BIAS   = 9   # per-agent clock-offset ToA bias variants
 
 
 def _sweep_index(value, canonical, start=0):
@@ -2606,7 +2604,7 @@ def plot_toa_noise(results, fig_path, noise_levels=TOA_NOISE_SWEEP,
 
 
 # ---------------------------------------------------------------------------
-# Evaluation 7b: Reverberant multipath ToA bias sensitivity sweep (CC-2)
+# Evaluation 7b: Per-agent clock-offset ToA bias sensitivity sweep (CC-2)
 # ---------------------------------------------------------------------------
 
 def evaluate_toa_bias(scenarios, agents_per_n,
@@ -2699,8 +2697,9 @@ def evaluate_toa_bias(scenarios, agents_per_n,
 
 def plot_toa_bias(results, fig_path, bias_levels=TOA_BIAS_SWEEP,
                   ns=ABLATION_NS):
-    """One subplot per N: TDOA-only and fusion MAE vs reverberant ToA bias
-    std, with the flat VOC-only reference. x-axis in milliseconds."""
+    """One subplot per N: TDOA-only and fusion MAE vs the std of the
+    per-agent clock offset, with the flat VOC-only reference. x-axis in
+    milliseconds."""
     fig, axes = plt.subplots(len(ns), 1, figsize=(8, 4.0 * len(ns)),
                              sharex=True)
     if len(ns) == 1:
@@ -2728,11 +2727,11 @@ def plot_toa_bias(results, fig_path, bias_levels=TOA_BIAS_SWEEP,
                    label=f"VOC-only ref ({voc_ref:.2f} m)")
 
         ax.set_ylabel("Localization MAE (m)")
-        ax.set_title(f"Reverberant ToA bias sensitivity  (N = {N} agents)")
+        ax.set_title(f"Clock-offset ToA bias sensitivity  (N = {N} agents)")
         ax.legend(fontsize=9)
         ax.grid(alpha=0.3)
 
-    axes[-1].set_xlabel("Multipath ToA bias std (ms)")
+    axes[-1].set_xlabel("Per-agent clock offset std (ms)")
     fig.tight_layout()
     fig.savefig(fig_path, dpi=160)
     plt.close(fig)
@@ -3264,7 +3263,7 @@ def main():
         plot_toa_noise(res_toa_noise, args.out_dir / "fig_toa_noise.png")
 
     if _want("toa_bias_sweep"):
-        print("\nEvaluation 7b: Reverberant multipath ToA bias sensitivity "
+        print("\nEvaluation 7b: Per-agent clock-offset ToA bias sensitivity "
               f"(bias_std={TOA_BIAS_SWEEP} s, N in {ABLATION_NS})")
         t0 = time.time()
         with recorder.arm(arm="toa_bias_sweep"):

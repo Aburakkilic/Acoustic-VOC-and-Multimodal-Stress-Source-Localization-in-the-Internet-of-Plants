@@ -46,7 +46,7 @@ pip install -r requirements.txt
 
 `dataset/` and `figures/agent_plant_selection.json` are included, so the simulation and agent-selection steps are optional.
 
-**1. Main results** (Figs. 3–9; Tables II–VI and IX). This takes about 2 minutes on a laptop.
+**1. Main results** (Figs. 3–9; Tables II–VI and IX). These two scripts produce every arrival-time result in the revised paper; use them, not `run_all.sh`, to reproduce the paper. This takes about 2 minutes on a laptop.
 
 ```bash
 cd code
@@ -75,6 +75,18 @@ python 12-PaperExperiments.py --profile smoke --scenarios 4 18 48 1 52 --out-dir
 | `method_comparison` | Table VI (arrival time vs. concentration magnitude) |
 | `turbulence` | Table IX |
 
+**Paired p-values for the modality comparison.** The fusion vs. TDOA-only p-values come from a paired Wilcoxon signed-rank test on per-scenario mean errors. They are computed from the modality records of the run above:
+
+```bash
+python 8-Analysis.py --record ../results/paper/modality/records.parquet \
+                     --arm modality --scenario-set laminar \
+                     --out ../results/paper/analysis/modality_paired.md
+```
+
+Use the "p (per scenario)" column of the first table. At N = 10 and N = 20 it gives 0.0006 and 0.0057, reported in the paper as p < 0.01.
+
+**Figures.** The PNGs written by `13-PaperTables.py` are diagnostic plots, drawn directly from the run's records. The PDF figures in the paper were exported separately from the same saved records, with publication styling, by a plotting script that is not part of this repository. They plot the same statistics as the diagnostic PNGs, but their layout and axes differ; for example, the noise axis of Fig. 9 is linear from 0 to 0.15 ms and logarithmic above that (a symmetric-log axis), while the diagnostic PNG uses a linear axis. Fig. 1 is drawn from `figures/agent_plant_selection.json` and the dataset, and Fig. 2 is a schematic; `13-PaperTables.py` draws neither.
+
 **2. Comparisons and supporting analyses**
 
 ```bash
@@ -94,12 +106,14 @@ python 9-KhaitValidation.py     # add --wav-dir PATH for the spectral check
 
 **Numerical note.** In some scenarios two methods return the same estimate, for example when the VOC gate sets the VOC weight to zero. Their paired difference is then zero up to floating-point rounding (about 10⁻¹⁶ m), and its sign depends on the platform and BLAS build. The Wilcoxon signed-rank test drops exact zeros but not these near-zeros. As a result, the single-event p-values of `11-VarianceDemo.py` (0.088 and 0.313 in the paper) can vary in the second or third decimal across machines, and the fusion win counts of `6-PlacementComparison.py` by one or two scenarios. Mean errors, confidence intervals and every table entry are unaffected.
 
-`run_all.sh` runs the complete evaluation suite in dependency order, writing each stage into its own subdirectory of `figures/runs/<tag>/`:
+**Supporting workflow (`run_all.sh`).** `run_all.sh` runs the comparisons above and a set of supporting stages in dependency order, writing each stage into its own subdirectory of `figures/runs/<tag>/`. It does not produce the revised paper's arrival-time results. To run only the comparisons and supporting analyses:
 
 ```bash
-STAGES="evaluation benchmarks comparison rss_diagnostic variance_demo analysis" \
+STAGES="benchmarks comparison rss_diagnostic variance_demo" \
   bash run_all.sh --skip-sim
 ```
+
+With no `STAGES`, it runs every stage. Its `evaluation`, `onset_sensitivity` and `analysis` stages run and summarize the earlier `3-Analyses.py` sweeps, and their outputs are not the paper's tables. Note that a bare `python 3-Analyses.py` uses concentration-magnitude fitting for Stage 2 (`--voc-method greens`, the default). The arrival-time Stage 2 used in the paper is `--voc-method onset`, which `12-PaperExperiments.py` always uses.
 
 **3. Agent-plant selection (optional)**
 

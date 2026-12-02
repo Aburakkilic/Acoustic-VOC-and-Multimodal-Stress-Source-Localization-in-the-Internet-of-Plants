@@ -1,9 +1,17 @@
 #!/usr/bin/env bash
-# Full evaluation run, in dependency order.
+# Supporting workflow: comparisons, diagnostics and the earlier 3-Analyses.py
+# sweeps, in dependency order.
 #
-#   bash run_all.sh                 # everything
-#   bash run_all.sh --skip-sim      # reuse the existing turbulent dataset
-#   STAGES="analysis" bash run_all.sh
+# This runner does NOT produce the revised paper's arrival-time results. Those
+# come from 12-PaperExperiments.py followed by 13-PaperTables.py (see the
+# README). The evaluation, onset_sensitivity and analysis stages below run
+# 3-Analyses.py, whose bare default Stage 2 is concentration-magnitude
+# fitting (--voc-method greens).
+#
+#   STAGES="benchmarks comparison rss_diagnostic variance_demo" \
+#     bash run_all.sh --skip-sim    # supporting comparisons only
+#   bash run_all.sh --skip-sim      # every stage except the simulation
+#   bash run_all.sh                 # every stage
 #
 # Every stage is independently re-runnable. The simulation stage is resumable
 # (it skips scenarios already present), so an interrupted run can be restarted
@@ -53,7 +61,7 @@ banner() { echo; echo "==== $1 ===="; date; }
 
 # ---------------------------------------------------------------------------
 # 0. Regression check. Proves the per-trial recorder is inert, i.e. that none
-#    of the instrumentation altered the numbers already in the manuscript.
+#    of the instrumentation altered the pipeline's results.
 #    Stop immediately if it fails -- everything downstream is suspect.
 # ---------------------------------------------------------------------------
 if have regression; then
@@ -92,29 +100,30 @@ if have placement; then
 fi
 
 # ---------------------------------------------------------------------------
-# 3. Main evaluation sweep, with per-trial recording. The long one.
+# 3. 3-Analyses.py evaluation sweep, with per-trial recording. The long one.
+#    These are the earlier evaluations, not the revised paper's results.
 #    One run per Stage-2 method, each in its own directory, so identical
-#    filenames cannot collide. --voc-method applies to every main
-#    evaluation.
+#    filenames cannot collide. --voc-method applies to every evaluation in
+#    the run.
 #    The dedicated greens-vs-onset comparison (voc_method) runs once, in its
 #    own directory, and the greens-only forward-model sweep (voc_processing)
 #    runs only in the greens run. Check each run_manifest.json and the
 #    `stage2_estimator` column before using a record.
 #
-#    ONSET_EVALS selects the onset main evaluations. The default is the set
+#    ONSET_EVALS selects the onset evaluations. The default is the set
 #    used before. Sweeps designed around the concentration-magnitude model
 #    (perturbation, voc_threshold_sweep, voc_gate_sweep, radius_sweep) print a
 #    redesign warning under onset; see ONSET_REDESIGN_NOTES in 3-Analyses.py.
 # ---------------------------------------------------------------------------
 ONSET_EVALS="${ONSET_EVALS:-ablation availability per_source}"
 if have evaluation; then
-  banner "3/8  main evaluation (greens)"
+  banner "3/8  3-Analyses evaluation (greens)"
   $PY 3-Analyses.py $EXTRA --agents "$AGENTS" --voc-method greens \
       --skip voc_method onset_sensitivity \
       --record "results_per_trial_greens.parquet" --record-id greens \
       --out-dir "$RUN_DIR/eval_greens" 2>&1 | tee "$LOG_DIR/3a_eval_greens.log"
 
-  banner "3/8  main evaluation (onset)"
+  banner "3/8  3-Analyses evaluation (onset)"
   # shellcheck disable=SC2086
   $PY 3-Analyses.py $EXTRA --agents "$AGENTS" --voc-method onset \
       --only $ONSET_EVALS \
@@ -189,22 +198,24 @@ if have variance_demo; then
 fi
 
 # ---------------------------------------------------------------------------
-# 6. Post-run analysis. Cheap, reads only the recorded tables.
+# 6. Post-run analysis of this runner's records. Cheap, reads only the
+#    recorded tables. The revised paper's tables are written by
+#    13-PaperTables.py, not by this stage.
 # ---------------------------------------------------------------------------
 if have analysis; then
   banner "6/8  post-run analysis"
   AN="$RUN_DIR/analysis"
   mkdir -p "$AN"
-  # The pooled report mixes canonical arms with the off-default sweeps and is
-  # therefore NOT citable -- it exists only as an index of what the run
-  # produced. The per-arm tables written below are the authoritative ones.
+  # The pooled report mixes canonical arms with the off-default sweeps; it is
+  # only an index of what the run produced. The per-arm summaries below
+  # each cover one arm, one sub-arm and one scenario set.
   $PY 8-Analysis.py \
       --record "$RUN_DIR"/*/results_per_trial_*.parquet \
                "$RUN_DIR"/*/per_trial_*.parquet \
       --out "$AN/analysis_report.md" \
       2>&1 | tee "$LOG_DIR/6_analysis.log"
 
-  # Authoritative tables: one arm, one sub-arm, one scenario set per file.
+  # Per-arm summaries: one arm, one sub-arm, one scenario set per file.
   for SET in laminar turbulent; do
     for METHOD in greens onset; do
       if [[ -f "$RUN_DIR/eval_$METHOD/results_per_trial_$METHOD.parquet" ]]; then
