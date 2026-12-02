@@ -1,0 +1,209 @@
+[
+  {
+    "variant": "qr_sigma0.5",
+    "file": "agent_plant_selection_qr_sigma0.5.json",
+    "strategy": "qr",
+    "sigma": 0.5,
+    "n_at_50": 50
+  },
+  {
+    "variant": "qr_sigma1",
+    "file": "agent_plant_selection_qr_sigma1.json",
+    "strategy": "qr",
+    "sigma": 1.0,
+    "n_at_50": 50
+  },
+  {
+    "variant": "qr_sigma2",
+    "file": "agent_plant_selection_qr_sigma2.json",
+    "strategy": "qr",
+    "sigma": 2.0,
+    "n_at_50": 50
+  },
+  {
+    "variant": "qr_sigma4",
+    "file": "agent_plant_selection_qr_sigma4.json",
+    "strategy": "qr",
+    "sigma": 4.0,
+    "n_at_50": 50
+  },
+  {
+    "variant": "qr_sigma8",
+    "file": "agent_plant_selection_qr_sigma8.json",
+    "strategy": "qr",
+    "sigma": 8.0,
+    "n_at_50": 50
+  },
+  {
+    "variant": "uniform",
+    "file": "agent_plant_selection_uniform.json",
+    "strategy": "uniform",
+    "n_at_50": 50
+  },
+  {
+    "variant": "farthest_first",
+    "file": "agent_plant_selection_farthest_first.json",
+    "strategy": "farthest_first",
+    "n_at_50": 50
+  },
+  {
+    "variant": "channel_acoustic",
+    "file": "agent_plant_selection_channel_acoustic.json",
+    "strategy": "channel_acoustic",
+    "blocking": true,
+    "n_at_50": 50
+  },
+  {
+    "variant": "channel_voc",
+    "file": "agent_plant_selection_channel_voc.json",
+    "strategy": "channel_voc",
+    "n_winds": 12,
+    "n_at_50": 50
+  },
+  {
+    "variant": "channel_joint",
+    "file": "agent_plant_selection_channel_joint.json",
+    "strategy": "channel_joint",
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s00",
+    "file": "agent_plant_selection_random_s00.json",
+    "strategy": "random",
+    "seed": 0,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s01",
+    "file": "agent_plant_selection_random_s01.json",
+    "strategy": "random",
+    "seed": 1,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s02",
+    "file": "agent_plant_selection_random_s02.json",
+    "strategy": "random",
+    "seed": 2,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s03",
+    "file": "agent_plant_selection_random_s03.json",
+    "strategy": "random",
+    "seed": 3,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s04",
+    "file": "agent_plant_selection_random_s04.json",
+    "strategy": "random",
+    "seed": 4,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s05",
+    "file": "agent_plant_selection_random_s05.json",
+    "strategy": "random",
+    "seed": 5,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s06",
+    "file": "agent_plant_selection_random_s06.json",
+    "strategy": "random",
+    "seed": 6,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s07",
+    "file": "agent_plant_selection_random_s07.json",
+    "strategy": "random",
+    "seed": 7,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s08",
+    "file": "agent_plant_selection_random_s08.json",
+    "strategy": "random",
+    "seed": 8,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s09",
+    "file": "agent_plant_selection_random_s09.json",
+    "strategy": "random",
+    "seed": 9,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s10",
+    "file": "agent_plant_selection_random_s10.json",
+    "strategy": "random",
+    "seed": 10,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s11",
+    "file": "agent_plant_selection_random_s11.json",
+    "strategy": "random",
+    "seed": 11,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s12",
+    "file": "agent_plant_selection_random_s12.json",
+    "strategy": "random",
+    "seed": 12,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s13",
+    "file": "agent_plant_selection_random_s13.json",
+    "strategy": "random",
+    "seed": 13,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s14",
+    "file": "agent_plant_selection_random_s14.json",
+    "strategy": "random",
+    "seed": 14,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s15",
+    "file": "agent_plant_selection_random_s15.json",
+    "strategy": "random",
+    "seed": 15,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s16",
+    "file": "agent_plant_selection_random_s16.json",
+    "strategy": "random",
+    "seed": 16,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s17",
+    "file": "agent_plant_selection_random_s17.json",
+    "strategy": "random",
+    "seed": 17,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s18",
+    "file": "agent_plant_selection_random_s18.json",
+    "strategy": "random",
+    "seed": 18,
+    "n_at_50": 50
+  },
+  {
+    "variant": "random_s19",
+    "file": "agent_plant_selection_random_s19.json",
+    "strategy": "random",
+    "seed": 19,
+    "n_at_50": 50
+  }
+]

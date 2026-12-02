@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated outputs
+results/
+figures/runs/
+figures/*.png
+figures/results_*.json
+logs/
+*.shard*of*.h5
+*.shard*of*.csv
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
